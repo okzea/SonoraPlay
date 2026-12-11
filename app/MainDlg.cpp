@@ -1103,6 +1103,7 @@ void MainDlg::KeepMiniPlayerOnScreen()
 
 bool MainDlg::IsMiniPlayerEnabled() const
 {
+    return false;   // okzea fork: tray only, no mini player
     return VariantValue::Key("MiniPlayer").TryGet<bool>(m_config).value_or(true);
 }
 
@@ -1516,18 +1517,6 @@ void MainDlg::ConfigureSystemTray()
                     m_timepointTrayContextMenuClosed = chrono::steady_clock::now();
                 });
 
-            trayIconMenu->addAction(ui::Icons::Icon(ui::Glyph::Window), GetString(StringID::MENU_SHOW_APP_WINDOW), [this]()
-                {
-                    PrepareShowWindow();
-                    setWindowState(Qt::WindowNoState);
-                    
-                    // force a hide/show sequence
-                    hide();
-                    show();
-                    activateWindow();
-                });
-
-            trayIconMenu->addAction(ui::Icons::Icon(ui::Glyph::MiniPlayer), GetString(StringID::BUTTON_MINI_PLAYER), this, &MainDlg::OnMiniPlayer);
 
             // (shown once an update is ready)
             m_trayUpdateAction = trayIconMenu->addAction(ui::Icons::Icon(ui::Glyph::Update), QString{}, this, [this]()
@@ -1567,7 +1556,14 @@ void MainDlg::ConfigureSystemTray()
             m_systemTray->setContextMenu(trayIconMenu);
             m_systemTray->setIcon(m_iconApp);
             m_systemTray->setToolTip(ToQString(AppInfo::Name));
-            trayIconMenu->setDefaultAction(trayIconMenu->actions().at(0));
+            // okzea fork: the settings are the default entry
+            for (QAction* action : trayIconMenu->actions())
+            {
+                if (action->text() == GetString(StringID::BUTTON_SETTINGS))
+                {
+                    trayIconMenu->setDefaultAction(action);
+                }
+            }
 
             // a click on a tray message (without WinToast): e.g. "update available"
             connect(m_systemTray, &QSystemTrayIcon::messageClicked, this, [this]()
@@ -1597,20 +1593,8 @@ void MainDlg::ConfigureSystemTray()
                             // that is *not* a valid "Trigger"
                             return;
                         }
-                        if (!m_isHidden)
-                        {
-                            // hide the main dialog
-                            hide();
-                        }
-                        else
-                        {
-                            PrepareShowWindow();
-
-                            // show the main dialog
-                            setWindowState(Qt::WindowNoState);
-                            show();
-                            activateWindow();
-                        }
+                        // okzea fork: a click opens the settings
+                        OnOptions();
                     }
                 });
         }
@@ -3194,7 +3178,7 @@ void MainDlg::Start()
     QTimer::singleShot(3000, this, [this]() { CheckFinishedUpdate(); });
     QTimer::singleShot(1500, this, [this]() { SettingsWindow(); });
 
-    const bool startMinimized = VariantValue::Key("StartMinimized").TryGet<bool>(m_config).value_or(false);
+    const bool startMinimized = true;   // okzea fork: always tray only
 
     if ((m_startInBackground || startMinimized) && CanHideToTray())
     {
@@ -3278,6 +3262,10 @@ void MainDlg::OnHideWindow()
 // Widget slot: ActivateWindow
 void MainDlg::OnActivateWindow()
 {
+    // okzea fork: tray only, the settings window stands in for the main window
+    OnOptions();
+    return;
+
     PrepareShowWindow();
 
     // show the main dialog

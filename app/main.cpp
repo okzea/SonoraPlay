@@ -178,6 +178,8 @@ int main(int argc, char** argv)
         // (the display name is the title of message boxes, and is appended to the titles of the dialogs)
         QApplication::setApplicationName(QString::fromUtf8(AppInfo::Name));
         QApplication::setApplicationDisplayName(QString::fromUtf8(AppInfo::Name));
+        // okzea fork: tray only, closing the settings window must not end the app (Quit in the tray does)
+        QApplication::setQuitOnLastWindowClosed(false);
         QApplication::setApplicationVersion(QString::fromUtf8(AppInfo::Version));
 
         // the look: light/dark following Windows, our style, fonts and icons
