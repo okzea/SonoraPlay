@@ -385,6 +385,7 @@ void UpdateChecker::SetLatestRelease(Result& result, string tag, const string& u
 bool UpdateChecker::Fetch(const wchar_t* host, const wchar_t* path, const wchar_t* headers, bool followRedirects,
     string& body, unsigned long& httpStatus, string& location)
 {
+    return false;   // okzea fork: update checks are disabled
     struct InternetHandle
     {
         HINTERNET handle{ nullptr };

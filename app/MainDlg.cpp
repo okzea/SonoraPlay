@@ -477,33 +477,7 @@ MainDlg::MainDlg(QApplication* app,
 
     try
     {
-        // look for new releases (called on the checker's thread)
-        // (SONORAPLAY_TEST_VERSION=1.0.0 pretends an older version: to test the update, see docs/RELEASING.md)
-        string currentVersion = AppInfo::Version;
-        const QString testVersion = qEnvironmentVariable("SONORAPLAY_TEST_VERSION");
-
-        if (!testVersion.isEmpty() && Updater::IsValidVersion(testVersion.toStdString()))
-        {
-            currentVersion = testVersion.toStdString();
-            spdlog::warn("update: pretending version {}", currentVersion);
-        }
-        m_updater = make_unique<Updater>(
-            [this](int64_t received, int64_t total)
-            {
-                emit UpdateProgress(received, total);
-            },
-            [this](Updater::Result result, const Updater::Package& package)
-            {
-                emit UpdateDownloaded(static_cast<int>(result), QString::fromStdWString(package.path),
-                    QString::fromStdString(package.version), static_cast<int>(package.kind), QString::fromStdString(package.sha256));
-            });
-
-        m_updateChecker = make_unique<UpdateChecker>(currentVersion, [this](const UpdateChecker::Result& result)
-            {
-                emit UpdateCheckFinished(static_cast<int>(result.status), QString::fromStdString(result.latestVersion),
-                    QString::fromStdString(result.releaseUrl), result.manual);
-            });
-        m_updateChecker->SetAutomatic(VariantValue::Key("CheckForUpdates").TryGet<bool>(m_config).value_or(true));
+        // okzea fork: no update checks and no self-update (m_updater and m_updateChecker stay null)
 
         // create a scheduler thread
         m_scheduler = make_unique<std::thread>([this]() { RunScheduler(); });
@@ -1215,7 +1189,6 @@ void MainDlg::CreateMoreMenu()
     add(ui::Glyph::MiniPlayer, GetString(StringID::BUTTON_MINI_PLAYER), { QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M) }, &MainDlg::OnMiniPlayer);
     m_moreMenu->addSeparator();
     add(ui::Glyph::MinimizeToTray, GetString(StringID::MENU_MINIMIZE), { QKeySequence(Qt::CTRL | Qt::Key_M) }, &MainDlg::Minimize);
-    add(ui::Glyph::Update, GetString(StringID::MENU_CHECK_UPDATES), {}, &MainDlg::OnCheckForUpdates);
     add(ui::Glyph::InfoCircle, GetString(StringID::MENU_ABOUT), { QKeySequence(Qt::Key_F1) }, &MainDlg::OnAbout);
     add(ui::Glyph::Warning, GetString(StringID::REPORT_PROBLEM), {}, &MainDlg::OnReportProblem);
     m_moreMenu->addSeparator();

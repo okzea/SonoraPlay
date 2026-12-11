@@ -231,7 +231,6 @@ if (BUILD_TESTING)
                         test/ui/MiniPlayerTest.cpp
                         test/ui/TimeLabelTest.cpp
                         test/ui/AppSettingsTest.cpp
-                        test/ui/UpdaterTest.cpp
                         test/ui/UpdateBannerTest.cpp
                         test/ui/BugReportTest.cpp
                         test/ui/DiagnosticsTest.cpp

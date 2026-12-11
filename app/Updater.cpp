@@ -169,6 +169,7 @@ Updater::~Updater()
 
 bool Updater::Download(const string& version, Kind kind)
 {
+    return false;   // okzea fork: self-update is disabled
     if (!IsValidVersion(version))
     {
         spdlog::warn("update: refusing the version \"{}\"", version);
